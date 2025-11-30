@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Safety & Local Heroes Hub</title>
+<style>
+:root{--bg:#f6f9fc;--card:#fff;--accent:#0b63d6;--muted:#5b6b7a}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:#0b1220;transition:.18s}
+header{background:var(--accent);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:80}
+.logo{font-weight:700;font-size:18px}
+nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+nav button{background:transparent;border:1px solid rgba(255,255,255,.18);color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+.container{max-width:1100px;margin:18px auto;padding:12px}
+.section{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 8px 28px rgba(10,20,40,0.06);margin-bottom:20px}
+h1,h2{margin:0;color:var(--accent)}
+p.muted{color:var(--muted)}
+.card{padding:12px;border-radius:10px;background:#fff;border:1px solid #eef4ff;margin-bottom:12px}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #dfe8ff;margin-bottom:8px}
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid #dfe8ff;color:var(--accent)}
+.hero-list,.autobio-list,.opinions-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.hero-item,.auto-item,.opinions-item{padding:12px;border-radius:10px;background:#fff;border:1px solid #e8eefc}
+#chatArea{height:260px;overflow:auto;padding:10px;border-radius:8px;background:#fbfdff;border:1px solid #e6f0ff}
+.msg{padding:8px;border-radius:8px;margin-bottom:8px}
+.msg.user{background:#e6f0ff;text-align:right}
+.msg.bot{background:#fff;border:1px solid #e6f0ff}
+footer{padding:18px;text-align:center;color:#7b8794;margin-top:18px}
+.dark{background:#071022;color:#dbe9ff}
+.dark .section{background:#071028;color:#dbe9ff}
+.dark header{background:#061233}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Local Heroes & Cyber Safety</div>
+  <nav>
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('heroes')">Heroes</button>
+    <button onclick="show('autobio')">Autobiographies</button>
+    <button onclick="show('opinions')">Opinions</button>
+    <button onclick="show('downloads')">Downloads</button>
+    <button onclick="show('chat')">SafeBot</button>
+    <label style="margin-left:8px;color:#fff"><input type="checkbox" onchange="toggleDark(this.checked)"> Dark</label>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Home Page -->
+  <section id="home" class="section">
+    <h1>Welcome to Cyber Safety & Local Heroes Hub</h1>
+    <p class="muted">Submit your local heroes and your opinion about cyber safety.</p>
+
+    <div class="card">
+      <h3>Submit Local Hero</h3>
+      <input id="heroName" placeholder="Hero's Name">
+      <input id="heroAction" placeholder="What they did">
+      <button class="btn" onclick="submitHero()">Submit Hero</button>
+      <div id="heroSubOutput"></div>
+    </div>
+
+    <div class="card">
+      <h3>Submit Your Opinion</h3>
+      <input id="opinionName" placeholder="Your Name">
+      <textarea id="opinionText" placeholder="Write your opinion here..."></textarea>
+      <button class="btn" onclick="submitOpinion()">Submit Opinion</button>
+      <div id="opinionSubOutput"></div>
+    </div>
+  </section>
+
+  <!-- Heroes Section -->
+  <section id="heroes" class="section" style="display:none">
+    <h2>Local Heroes</h2>
+    <div class="hero-list" id="heroesGrid"></div>
+  </section>
+
+  <!-- Autobiography Section -->
+  <section id="autobio" class="section" style="display:none">
+    <h2>Autobiographies</h2>
+    <div class="autobio-list" id="autobioGrid"></div>
+  </section>
+
+  <!-- Opinions Section -->
+  <section id="opinions" class="section" style="display:none">
+    <h2>Cyber Safety Opinions</h2>
+    <div class="opinions-list" id="opinionsGrid"></div>
+  </section>
+
+  <!-- Downloads Section -->
+  <section id="downloads" class="section" style="display:none">
+    <h2>Download Cyber Bullying PDF</h2>
+    <button class="btn" onclick="createPDF()">Download PDF</button>
+    <p id="pdfMsg" style="color:green;margin-top:8px"></p>
+    <p class="muted" style="margin-top:12px;">
+      This PDF contains the definition of cyber bullying, types, prevention tips, and local heroes making a difference.
+    </p>
+  </section>
+
+  <!-- ChatBot Section -->
+  <section id="chat" class="section" style="display:none">
+    <h2>SafeBot</h2>
+    <div id="chatArea"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="chatIn" placeholder="Ask SafeBot...">
+      <button class="btn" onclick="askBot()">Ask</button>
+    </div>
+  </section>
+
+  <!-- Final Paragraph -->
+  <section class="section">
+    <h2>Final Thoughts</h2>
+    <p class="muted">
+      This platform combines cyber safety education with inspiring local heroes. Learning from their achievements, 
+      submitting your own opinions, and downloading the cyber safety guide empowers everyone to create a safer 
+      digital environment. Remember, small actions lead to big changes in your community.
+    </p>
+  </section>
+
+  <footer>© 2025 Local Heroes & Cyber Safety Hub</footer>
+</div>
+
+<script>
+function show(id){document.querySelectorAll('.section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+function toggleDark(on){document.documentElement.classList.toggle('dark',!!on);}
+
+/* ---------- Heroes ---------- */
+const HEROES = [
+{name:"Aarav Sharma",action:"Teaches digital safety to children"},
+{name:"Ishita Gupta",action:"Conducts online safety workshops"},
+{name:"Raghav Mehta",action:"Supports cyber harassment victims"},
+{name:"Priya Rani",action:"Helps schools organize safety camps"},
+{name:"Kabir Singh",action:"Promotes safe internet usage"},
+{name:"Neha Jain",action:"Supports mental health victims online"},
+{name:"Aditya Verma",action:"Trains families on social media safety"},
+{name:"Meera Nair",action:"Awareness for women's digital privacy"},
+{name:"Siddharth Das",action:"Protects children from scams"},
+{name:"Sunita Krishnan",action:"Fights trafficking and online abuse"}
+];
+function renderHeroes(){document.getElementById('heroesGrid').innerHTML=HEROES.map(h=>`<div class="hero-item card"><h4>${h.name}</h4><p>${h.action}</p></div>`).join('');}
+
+/* ---------- Autobiographies ---------- */
+const AUTOS = [
+{name:"Aryan Kapoor",text:"I have been advocating cyber safety in schools, teaching students about online risks and protection."},
+{name:"Anika Mehra",text:"My work focuses on educating teenagers about social media safety and digital wellbeing."},
+{name:"Devansh Rao",text:"I guide parents and children in understanding phishing scams and secure online practices."},
+{name:"Kriti Sharma",text:"I train students to recognize cyber threats and report them safely."},
+{name:"Rohan Malhotra",text:"I develop awareness campaigns to prevent online harassment in communities."}
+];
+function renderAutos(){document.getElementById('autobioGrid').innerHTML=AUTOS.map(a=>`<div class="auto-item card"><h4>${a.name}</h4><p>${a.text}</p></div>`).join('');}
+
+/* ---------- Opinions ---------- */
+const OPINIONS = [
+{name:"Sanya Kapoor",text:"We must educate children about strong passwords and safe internet use."},
+{name:"Ritvik Sharma",text:"Reporting cyberbullying immediately helps prevent harm to others."},
+{name:"Tanya Mehra",text:"Parents should supervise online activity without invading privacy."},
+{name:"Arjun Verma",text:"Understanding phishing emails can save many from fraud."},
+{name:"Mira Joshi",text:"Community awareness about cyber safety is essential for schools and colleges."}
+];
+function renderOpin(){document.getElementById('opinionsGrid').innerHTML=OPINIONS.map(o=>`<div class="opinions-item card"><b>${o.name}</b><p>${o.text}</p></div>`).join('');}
+
+/* ---------- Submission ---------- */
+function submitHero(){
+  const name=document.getElementById('heroName').value.trim();
+  const action=document.getElementById('heroAction').value.trim();
+  if(!name||!action){alert('Enter both hero name and action'); return;}
+  HEROES.push({name,action});
+  renderHeroes();
+  document.getElementById('heroSubOutput').innerHTML='<div class="card">Hero submitted successfully!</div>';
+}
+function submitOpinion(){
+  const name=document.getElementById('opinionName').value.trim();
+  const text=document.getElementById('opinionText').value.trim();
+  if(!name||!text){alert('Enter both name and opinion'); return;}
+  OPINIONS.push({name,text});
+  renderOpin();
+  document.getElementById('opinionSubOutput').innerHTML='<div class="card">Opinion submitted successfully!</div>';
+}
+
+/* ---------- PDF ---------- */
+function createPDF(){
+  const content=`Cyber Bullying — Complete Guide
+
+Definition: Cyberbullying is bullying that takes place over digital devices like phones, computers, and tablets. It can occur through SMS, apps, social media, forums, or gaming.
+
+Types of Cyberbullying:
+1. Harassment - Repeatedly sending offensive messages.
+2. Denigration - Spreading false rumors to damage someone's reputation.
+3. Flaming - Online fights using harsh words.
+4. Impersonation - Pretending to be someone to cause harm.
+5. Outing and Trickery - Sharing secrets or tricking someone online.
+6. Cyberstalking - Repeated threatening messages causing fear.
+7. Exclusion - Intentionally excluding someone from online groups.
+
+Prevention Tips:
+- Use strong passwords and two-factor authentication.
+- Block/report abusive users.
+- Think before sharing personal info.
+- Educate yourself and family about online safety.
+- Report serious incidents to authorities.
+
+Local Heroes Mentioned:\n`+HEROES.map(h=>`- ${h.name}: ${h.action}`).join('\n');
+
+  const blob=new Blob([content],{type:'application/pdf'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='CyberSafetyGuide.pdf';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  document.getElementById('pdfMsg').textContent='PDF created and downloaded!';
+}
+
+/* ---------- ChatBot ---------- */
+const BOT={password:'Use strong passwords and 2FA.',scam:'Verify links, don’t share OTP.',otp:'Never share OTP.',cyberbullying:'Report and seek support.',phishing:'Check sender and URL before clicking.'};
+function askBot(){const q=(document.getElementById('chatIn').value||'').trim();if(!q)return;append('user',q);document.getElementById('chatIn').value='';append('bot','Thinking...');setTimeout(()=>{const ans=botAnswer(q.toLowerCase());replaceLastBot(ans);},600);}
+function append(who,txt){const area=document.getElementById('chatArea');const div=document.createElement('div');div.className='msg '+(who==='user'?'user':'bot');div.innerHTML=txt;area.appendChild(div);area.scrollTop=area.scrollHeight;}
+function replaceLastBot(txt){const area=document.getElementById('chatArea');const bots=area.querySelectorAll('.msg.bot');if(bots.length)bots[bots.length-1].innerHTML=txt;area.scrollTop=area.scrollHeight;}
+function botAnswer(s){for(const k in BOT)if(s.includes(k))return BOT[k];return'Ask me about passwords, scams, OTP, reporting, cyberbullying or phishing.'}
+
+/* ---------- Init ---------- */
+(function init(){renderHeroes();renderAutos();renderOpin();})();
+</script>
+
+</body>
+</html>
